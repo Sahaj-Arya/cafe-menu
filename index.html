@@ -223,11 +223,9 @@
     <div class="bill-total"><span>Total</span><b id="sheetTotal">₹0</b></div>
   </div>
   <div class="fields">
-    <label>Table no.<input class="field" id="table" maxlength="20" placeholder="e.g. 5 or A2"></label>
     <label>Your name<input class="field" id="name" placeholder="Optional"></label>
   </div>
   <label>Anything special?<input class="field" id="notes" placeholder="Less sugar, extra spicy, no onion…"></label>
-  <div class="err" id="err" hidden>Please enter your table number.</div>
   <button class="send" id="send">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
     Send on WhatsApp
@@ -308,8 +306,8 @@ function showTable(t){
   for (const el of [$("#tableSticker"), $("#welcomeTable")]) { el.hidden = !t; el.querySelector("b").textContent = t; }
   $("#orderTable").hidden = !t; $("#orderTable").textContent = "Table " + t;
 }
-showTable(urlTable || localStorage.getItem("table") || "");
-$("#table").value = urlTable || localStorage.getItem("table") || "";
+showTable(urlTable);   // table is shown only when the QR link carries ?table=
+localStorage.removeItem("table");
 $("#name").value = localStorage.getItem("name") || "";
 
 // ====== WELCOME (once per visit) ======
@@ -401,19 +399,16 @@ $("#dishAdd").addEventListener("click", () => { setQty(dishId, (cart[dishId] || 
 
 // ====== WHATSAPP ======
 function sendOrder(){
-  const table = $("#table").value.trim();
-  if (!table){ $("#err").hidden = false; $("#table").focus(); return; }
-  $("#err").hidden = true;
+  const table = urlTable;
   const name = $("#name").value.trim(), notes = $("#notes").value.trim();
-  localStorage.setItem("table", table); localStorage.setItem("name", name);
-  showTable(table);
+  localStorage.setItem("name", name);
 
   const time = new Date().toLocaleString("en-IN", {day:"2-digit", month:"short", year:"numeric", hour:"numeric", minute:"2-digit", hour12:true});
   const lines = Object.entries(cart).map(([id, q], n) => `${n + 1}. ${byId[id].name} x ${q} = ${rupee(byId[id].price * q)}`);
   const {count, total} = totals();
   const msg = [
     `*New Order - ${CAFE_NAME}*`, ``,
-    `🪑 *Table:* ${table}`,
+    table ? `🪑 *Table:* ${table}` : null,
     name ? `👤 *Name:* ${name}` : null,
     `🕒 *Time:* ${time}`, ``,
     `*Items:*`, ...lines, ``,
