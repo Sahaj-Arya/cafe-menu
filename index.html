@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Café Menu</title>
+<meta name="theme-color" content="#2b1d14">
+<style>
+  :root{
+    --bg:#faf6f1; --card:#fff; --ink:#2b1d14; --muted:#7a6a5e; --line:#eadfd3;
+    --accent:#b5651d; --accent-ink:#fff; --wa:#25d366; --veg:#2e7d32; --nonveg:#c62828;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:96px}
+  header{background:var(--ink);color:#fff;padding:22px 16px 16px;text-align:center}
+  header h1{font-family:Georgia,serif;font-size:26px;letter-spacing:.5px}
+  header p{opacity:.75;font-size:13px;margin-top:4px}
+  .table-pill{display:inline-block;margin-top:10px;background:var(--accent);padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
+  .sticky{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+  .search{padding:10px 12px 0}
+  .search input{width:100%;padding:10px 14px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff}
+  nav{display:flex;gap:8px;overflow-x:auto;padding:10px 12px;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:none;border:1px solid var(--line);background:#fff;color:var(--ink);padding:7px 14px;border-radius:999px;font-size:13px;cursor:pointer}
+  nav button.active{background:var(--ink);color:#fff;border-color:var(--ink)}
+  main{max-width:720px;margin:0 auto;padding:8px 12px}
+  h2{font-family:Georgia,serif;font-size:20px;margin:18px 4px 10px}
+  .item{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+  .item .info{flex:1;min-width:0}
+  .item h3{font-size:15.5px;display:flex;align-items:center;gap:6px}
+  .item p{color:var(--muted);font-size:13px;margin:4px 0 6px;line-height:1.35}
+  .price{font-weight:700}
+  .dot{width:14px;height:14px;border:1.5px solid;display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:2px}
+  .dot::after{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+  .veg{color:var(--veg)} .nonveg{color:var(--nonveg)}
+  .add{flex:none;align-self:center;border:none;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:8px 16px;border-radius:10px;font-size:14px;cursor:pointer}
+  .qty{flex:none;align-self:center;display:flex;align-items:center;border:1.5px solid var(--accent);border-radius:10px;overflow:hidden}
+  .qty button{border:none;background:#fff;color:var(--accent);font-size:18px;font-weight:700;width:32px;height:34px;cursor:pointer}
+  .qty span{min-width:26px;text-align:center;font-weight:700}
+  .empty{text-align:center;color:var(--muted);padding:30px}
+
+  .bar{position:fixed;left:0;right:0;bottom:0;padding:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom));z-index:10;display:none}
+  .bar.show{display:block}
+  .bar button{width:100%;max-width:696px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;background:var(--ink);color:#fff;border:none;border-radius:14px;padding:15px 18px;font-size:15px;font-weight:600;cursor:pointer;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+
+  .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none}
+  .sheet{position:fixed;left:0;right:0;bottom:0;max-height:90vh;overflow-y:auto;background:var(--bg);border-radius:20px 20px 0 0;z-index:21;padding:18px 14px calc(18px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s}
+  .open .sheet-bg{display:block}
+  .open .sheet{transform:none}
+  .sheet-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .sheet-head h2{margin:0}
+  .close{border:none;background:none;font-size:26px;color:var(--muted);cursor:pointer}
+  .cart-card{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+  .cart-card .info{flex:1}
+  .cart-card .info small{color:var(--muted)}
+  .line-total{font-weight:700;min-width:64px;text-align:right}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 2px 4px}
+  .field{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;font-size:15px;background:#fff;font-family:inherit}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .total{display:flex;justify-content:space-between;font-size:18px;font-weight:700;margin:16px 2px 4px}
+  .tax{font-size:12px;color:var(--muted);margin:0 2px 14px}
+  .send{width:100%;border:none;background:var(--wa);color:#fff;font-weight:700;font-size:16px;padding:15px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+  .clear{width:100%;border:none;background:none;color:var(--muted);padding:12px;font-size:14px;cursor:pointer;text-decoration:underline}
+  .err{color:var(--nonveg);font-size:13px;margin-top:6px;display:none}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>☕ The Bean House</h1>
+  <p>Coffee · Italian · Chinese</p>
+  <span class="table-pill" id="tablePill" hidden></span>
+</header>
+
+<div class="sticky">
+  <div class="search"><input id="search" type="search" placeholder="Search the menu…" autocomplete="off"></div>
+  <nav id="tabs"></nav>
+</div>
+
+<main id="menu"></main>
+
+<div class="bar" id="bar">
+  <button id="viewCart"><span id="barCount">0 items</span><span>View order · <b id="barTotal">₹0</b></span></button>
+</div>
+
+<div id="sheetWrap">
+  <div class="sheet-bg" id="sheetBg"></div>
+  <div class="sheet" role="dialog" aria-label="Your order">
+    <div class="sheet-head"><h2>Your Order</h2><button class="close" id="closeSheet" aria-label="Close">×</button></div>
+    <div id="cartList"></div>
+
+    <div class="row">
+      <div><label for="table">Table no.</label><input class="field" id="table" maxlength="20" placeholder="e.g. 5 or A2"></div>
+      <div><label for="name">Your name (optional)</label><input class="field" id="name" placeholder="Name"></div>
+    </div>
+    <label for="notes">Special instructions (optional)</label>
+    <textarea class="field" id="notes" rows="2" placeholder="Less sugar, extra spicy, no onion…"></textarea>
+    <div class="err" id="err">Please enter your table number.</div>
+
+    <div class="total"><span>Total</span><span id="sheetTotal">₹0</span></div>
+    <div class="tax">Prices inclusive of all taxes.</div>
+    <button class="send" id="send">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>
+      Send order on WhatsApp
+    </button>
+    <button class="clear" id="clearCart">Clear order</button>
+  </div>
+</div>
+
+<script>
+// ====== SETTINGS ======
+const WHATSAPP_NUMBER = "917982167949";   // country code + number, no "+" or spaces
+const CAFE_NAME = "The Bean House";
+
+// ====== MENU (40 items) — v = veg, n = non-veg ======
+const MENU = [
+  // Hot Coffee (7)
+  {id:1,  cat:"Hot Coffee", name:"Espresso",            price:120, t:"v", d:"A bold single shot of our house-roasted beans."},
+  {id:2,  cat:"Hot Coffee", name:"Americano",           price:150, t:"v", d:"Espresso topped with hot water. Smooth and strong."},
+  {id:3,  cat:"Hot Coffee", name:"Cappuccino",          price:180, t:"v", d:"Espresso with steamed milk and a thick foam cap."},
+  {id:4,  cat:"Hot Coffee", name:"Caffè Latte",         price:190, t:"v", d:"Espresso with lots of silky steamed milk."},
+  {id:5,  cat:"Hot Coffee", name:"Flat White",          price:200, t:"v", d:"Double ristretto with velvety micro-foam."},
+  {id:6,  cat:"Hot Coffee", name:"Caffè Mocha",         price:220, t:"v", d:"Espresso, rich chocolate and steamed milk."},
+  {id:7,  cat:"Hot Coffee", name:"Hazelnut Latte",      price:230, t:"v", d:"Our classic latte with roasted hazelnut syrup."},
+  // Cold Coffee & Shakes (6)
+  {id:8,  cat:"Cold Coffee & Shakes", name:"Iced Americano",     price:170, t:"v", d:"Espresso and chilled water over ice."},
+  {id:9,  cat:"Cold Coffee & Shakes", name:"Cold Brew",          price:210, t:"v", d:"Steeped for 16 hours. Low acid, naturally sweet."},
+  {id:10, cat:"Cold Coffee & Shakes", name:"Iced Caramel Latte", price:240, t:"v", d:"Espresso, milk and buttery caramel over ice."},
+  {id:11, cat:"Cold Coffee & Shakes", name:"Affogato",           price:250, t:"v", d:"Vanilla gelato drowned in a hot espresso shot."},
+  {id:12, cat:"Cold Coffee & Shakes", name:"Classic Frappé",     price:230, t:"v", d:"Blended iced coffee topped with whipped cream."},
+  {id:13, cat:"Cold Coffee & Shakes", name:"Chocolate Shake",    price:220, t:"v", d:"Thick Belgian chocolate milkshake."},
+  // Antipasti (4)
+  {id:14, cat:"Antipasti", name:"Garlic Bread",           price:160, t:"v", d:"Toasted baguette with garlic herb butter."},
+  {id:15, cat:"Antipasti", name:"Cheesy Garlic Bread",    price:190, t:"v", d:"Garlic bread loaded with melted mozzarella."},
+  {id:16, cat:"Antipasti", name:"Bruschetta al Pomodoro", price:220, t:"v", d:"Tomato, basil and olive oil on grilled bread."},
+  {id:17, cat:"Antipasti", name:"Caprese Salad",          price:280, t:"v", d:"Fresh mozzarella, tomato, basil and balsamic glaze."},
+  // Pizza (6)
+  {id:18, cat:"Pizza", name:"Margherita",         price:349, t:"v", d:"San Marzano tomato, mozzarella and fresh basil."},
+  {id:19, cat:"Pizza", name:"Farm Fresh Veggie",  price:379, t:"v", d:"Bell peppers, onion, olives, corn and mushroom."},
+  {id:20, cat:"Pizza", name:"Pesto Paneer",       price:399, t:"v", d:"Basil pesto base with grilled paneer and sun-dried tomato."},
+  {id:21, cat:"Pizza", name:"Quattro Formaggi",   price:429, t:"v", d:"Mozzarella, cheddar, parmesan and gorgonzola."},
+  {id:22, cat:"Pizza", name:"Pepperoni",          price:449, t:"n", d:"Loaded with spicy chicken pepperoni."},
+  {id:23, cat:"Pizza", name:"BBQ Chicken",        price:449, t:"n", d:"Smoky BBQ chicken, red onion and jalapeño."},
+  // Pasta (6)
+  {id:24, cat:"Pasta", name:"Spaghetti Aglio e Olio", price:289, t:"v", d:"Garlic, chilli flakes, olive oil and parsley."},
+  {id:25, cat:"Pasta", name:"Penne Arrabbiata",       price:299, t:"v", d:"Spicy tomato sauce with garlic and herbs."},
+  {id:26, cat:"Pasta", name:"Pink Sauce Penne",       price:319, t:"v", d:"Creamy blend of tomato and white sauce."},
+  {id:27, cat:"Pasta", name:"Fettuccine Alfredo",     price:329, t:"v", d:"Rich parmesan cream sauce. Add chicken on request."},
+  {id:28, cat:"Pasta", name:"Pesto Genovese",         price:339, t:"v", d:"Basil pesto, pine nuts and parmesan."},
+  {id:29, cat:"Pasta", name:"Chicken Lasagna",        price:379, t:"n", d:"Layers of pasta, chicken ragù, béchamel and cheese."},
+  // Chinese (8)
+  {id:30, cat:"Chinese", name:"Veg Spring Rolls",      price:229, t:"v", d:"Crispy rolls stuffed with spiced vegetables."},
+  {id:31, cat:"Chinese", name:"Veg Fried Rice",        price:239, t:"v", d:"Wok-tossed rice with veggies and soy."},
+  {id:32, cat:"Chinese", name:"Veg Hakka Noodles",     price:249, t:"v", d:"Stir-fried noodles with crunchy vegetables."},
+  {id:33, cat:"Chinese", name:"Veg Manchurian",        price:259, t:"v", d:"Vegetable dumplings in a tangy, spicy gravy."},
+  {id:34, cat:"Chinese", name:"Veg Dim Sum (6 pcs)",   price:269, t:"v", d:"Steamed dumplings with chilli dip."},
+  {id:35, cat:"Chinese", name:"Chilli Paneer",         price:279, t:"v", d:"Paneer tossed with peppers in chilli-soy sauce."},
+  {id:36, cat:"Chinese", name:"Chicken Hakka Noodles", price:289, t:"n", d:"Stir-fried noodles with chicken and vegetables."},
+  {id:37, cat:"Chinese", name:"Chilli Chicken",        price:309, t:"n", d:"Crispy chicken in a fiery Indo-Chinese sauce."},
+  // Desserts (3)
+  {id:38, cat:"Desserts", name:"Tiramisu",             price:280, t:"v", d:"Espresso-soaked ladyfingers with mascarpone."},
+  {id:39, cat:"Desserts", name:"Panna Cotta",          price:260, t:"v", d:"Vanilla cream with berry compote."},
+  {id:40, cat:"Desserts", name:"Choco Lava Cake",      price:230, t:"v", d:"Warm chocolate cake with a molten centre."},
+];
+
+// ====== STATE ======
+const params = new URLSearchParams(location.search);
+const urlTable = (params.get("table") || "").trim().slice(0, 20);   // any value: ?table=5, ?table=A2, ?table=Patio%203
+const cart = JSON.parse(localStorage.getItem("cart") || "{}");   // {id: qty}
+const $ = s => document.querySelector(s);
+const rupee = n => "₹" + n.toLocaleString("en-IN");
+const byId = Object.fromEntries(MENU.map(i => [i.id, i]));
+const cats = [...new Set(MENU.map(i => i.cat))];
+
+if (urlTable) { $("#tablePill").textContent = "Table " + urlTable; $("#tablePill").hidden = false; }
+$("#table").value = urlTable || localStorage.getItem("table") || "";
+$("#name").value = localStorage.getItem("name") || "";
+
+// ====== RENDER MENU ======
+function controlHTML(id){
+  const q = cart[id] || 0;
+  return q
+    ? `<div class="qty"><button data-dec="${id}" aria-label="Remove one">−</button><span>${q}</span><button data-inc="${id}" aria-label="Add one">+</button></div>`
+    : `<button class="add" data-inc="${id}">ADD</button>`;
+}
+function renderMenu(){
+  const q = $("#search").value.trim().toLowerCase();
+  let html = "";
+  for (const c of cats){
+    const items = MENU.filter(i => i.cat === c && (!q || (i.name + " " + i.d).toLowerCase().includes(q)));
+    if (!items.length) continue;
+    html += `<h2 id="cat-${slug(c)}">${c}</h2>`;
+    for (const i of items){
+      html += `<div class="item"><div class="info">
+        <h3><span class="dot ${i.t === "v" ? "veg" : "nonveg"}" title="${i.t === "v" ? "Veg" : "Non-veg"}"></span>${i.name}</h3>
+        <p>${i.d}</p><span class="price">${rupee(i.price)}</span></div>
+        <div data-ctl="${i.id}">${controlHTML(i.id)}</div></div>`;
+    }
+  }
+  $("#menu").innerHTML = html || `<div class="empty">No dishes match “${escapeHTML(q)}”.</div>`;
+}
+function renderTabs(){
+  $("#tabs").innerHTML = cats.map((c, n) => `<button data-cat="${slug(c)}" class="${n ? "" : "active"}">${c}</button>`).join("");
+}
+const slug = s => s.toLowerCase().replace(/[^a-z]+/g, "-");
+const escapeHTML = s => s.replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
+
+// ====== CART ======
+function totals(){
+  let count = 0, total = 0;
+  for (const [id, q] of Object.entries(cart)){ count += q; total += byId[id].price * q; }
+  return {count, total};
+}
+function change(id, delta){
+  cart[id] = (cart[id] || 0) + delta;
+  if (cart[id] <= 0) delete cart[id];
+  localStorage.setItem("cart", JSON.stringify(cart));
+  document.querySelectorAll(`[data-ctl="${id}"]`).forEach(el => el.innerHTML = controlHTML(id));
+  updateBar(); renderCart();
+}
+function updateBar(){
+  const {count, total} = totals();
+  $("#bar").classList.toggle("show", count > 0);
+  $("#barCount").textContent = count + (count === 1 ? " item" : " items");
+  $("#barTotal").textContent = rupee(total);
+}
+function renderCart(){
+  const ids = Object.keys(cart);
+  if (!ids.length){ closeSheet(); return; }
+  $("#cartList").innerHTML = ids.map(id => {
+    const i = byId[id], q = cart[id];
+    return `<div class="cart-card"><div class="info"><b>${i.name}</b><br><small>${rupee(i.price)} each</small></div>
+      <div class="qty"><button data-dec="${id}">−</button><span>${q}</span><button data-inc="${id}">+</button></div>
+      <div class="line-total">${rupee(i.price * q)}</div></div>`;
+  }).join("");
+  $("#sheetTotal").textContent = rupee(totals().total);
+}
+const openSheet = () => { renderCart(); $("#sheetWrap").classList.add("open"); };
+const closeSheet = () => $("#sheetWrap").classList.remove("open");
+
+// ====== WHATSAPP ======
+function sendOrder(){
+  const table = $("#table").value.trim();
+  if (!table){ $("#err").style.display = "block"; $("#table").focus(); return; }
+  $("#err").style.display = "none";
+  const name = $("#name").value.trim(), notes = $("#notes").value.trim();
+  localStorage.setItem("table", table); localStorage.setItem("name", name);
+
+  const time = new Date().toLocaleString("en-IN", {day:"2-digit", month:"short", year:"numeric", hour:"numeric", minute:"2-digit", hour12:true});
+  const lines = Object.entries(cart).map(([id, q], n) => {
+    const i = byId[id];
+    return `${n + 1}. ${i.name} x ${q} = ${rupee(i.price * q)}`;
+  });
+  const {count, total} = totals();
+  const msg = [
+    `*New Order - ${CAFE_NAME}*`,
+    ``,
+    `🪑 *Table:* ${table}`,
+    name ? `👤 *Name:* ${name}` : null,
+    `🕒 *Time:* ${time}`,
+    ``,
+    `*Items:*`,
+    ...lines,
+    ``,
+    `*Total (${count} item${count === 1 ? "" : "s"}): ${rupee(total)}*`,
+    notes ? `\n📝 *Notes:* ${notes}` : null,
+  ].filter(l => l !== null).join("\n");
+
+  window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
+
+// ====== EVENTS ======
+document.addEventListener("click", e => {
+  const inc = e.target.closest("[data-inc]"), dec = e.target.closest("[data-dec]"), tab = e.target.closest("[data-cat]");
+  if (inc) change(inc.dataset.inc, 1);
+  else if (dec) change(dec.dataset.dec, -1);
+  else if (tab){
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b === tab));
+    const el = document.getElementById("cat-" + tab.dataset.cat);
+    if (el) window.scrollTo({top: el.getBoundingClientRect().top + scrollY - $(".sticky").offsetHeight - 6, behavior:"smooth"});
+  }
+});
+$("#search").addEventListener("input", renderMenu);
+$("#viewCart").addEventListener("click", openSheet);
+$("#closeSheet").addEventListener("click", closeSheet);
+$("#sheetBg").addEventListener("click", closeSheet);
+$("#send").addEventListener("click", sendOrder);
+$("#clearCart").addEventListener("click", () => {
+  if (!confirm("Clear your whole order?")) return;
+  Object.keys(cart).forEach(k => delete cart[k]);
+  localStorage.setItem("cart", "{}");
+  renderMenu(); updateBar(); closeSheet();
+});
+
+// drop any saved items that no longer exist in the menu
+Object.keys(cart).forEach(id => { if (!byId[id]) delete cart[id]; });
+renderTabs(); renderMenu(); updateBar();
+</script>
+</body>
+</html>
